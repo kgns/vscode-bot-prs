@@ -1,0 +1,443 @@
+{
+  "name": "bot-prs",
+  "displayName": "Bot PRs",
+  "description": "Shows open Dependabot, Renovate and other bot pull requests in the Source Control view.",
+  "version": "0.1.4",
+  "publisher": "kgns",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kgns/vscode-bot-prs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kgns/vscode-bot-prs/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "dependabot",
+    "renovate",
+    "pull request",
+    "github",
+    "github enterprise"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Bot PRs",
+      "properties": {
+        "botPrs.authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "dependabot",
+            "renovate"
+          ],
+          "markdownDescription": "Pull request authors to show. Bot accounts can be written as `dependabot`, `dependabot[bot]` or `app/dependabot`. Normal user accounts (for example a self-hosted Renovate user) work too. The order here is the order of the groups in the list."
+        },
+        "botPrs.includeDrafts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include draft pull requests."
+        },
+        "botPrs.refreshIntervalMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "description": "How often to check for bot pull requests while the window is focused."
+        },
+        "botPrs.remotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "origin",
+            "upstream"
+          ],
+          "description": "Git remotes to read the repository from, in order of preference. If none of them point to a supported host, the first remote that does is used."
+        },
+        "botPrs.hideWhenZero": {
+          "type": "boolean",
+          "default": true,
+          "description": "Hide the Source Control title bar icon and the status bar item when a repository has no open bot pull requests."
+        },
+        "botPrs.titleIcon.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the bot pull request count as an icon in the Source Control title bar, next to the other repository actions."
+        },
+        "botPrs.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the bot pull request count of the current repository in the status bar."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "botPrs.refresh",
+        "title": "Refresh",
+        "category": "Bot PRs",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "botPrs.showCurrentRepoOnly",
+        "title": "Show Current Repository Only",
+        "category": "Bot PRs",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "botPrs.showAllRepos",
+        "title": "Show All Repositories",
+        "category": "Bot PRs",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "botPrs.openOnHost",
+        "title": "Open Bot Pull Requests in Browser",
+        "category": "Bot PRs",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "botPrs.signIn",
+        "title": "Sign In",
+        "category": "Bot PRs"
+      },
+      {
+        "command": "botPrs.revealCurrent",
+        "title": "Show Bot Pull Requests of the Current Repository",
+        "category": "Bot PRs"
+      },
+      {
+        "command": "botPrs.openPullRequest",
+        "title": "Open Pull Request",
+        "category": "Bot PRs"
+      },
+      {
+        "command": "botPrs.copyLink",
+        "title": "Copy Link",
+        "category": "Bot PRs"
+      },
+      {
+        "command": "botPrs.show.0",
+        "title": "No Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/0.svg",
+          "dark": "resources/count/dark/0.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.1",
+        "title": "1 Open Bot Pull Request",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/1.svg",
+          "dark": "resources/count/dark/1.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.2",
+        "title": "2 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/2.svg",
+          "dark": "resources/count/dark/2.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.3",
+        "title": "3 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/3.svg",
+          "dark": "resources/count/dark/3.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.4",
+        "title": "4 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/4.svg",
+          "dark": "resources/count/dark/4.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.5",
+        "title": "5 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/5.svg",
+          "dark": "resources/count/dark/5.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.6",
+        "title": "6 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/6.svg",
+          "dark": "resources/count/dark/6.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.7",
+        "title": "7 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/7.svg",
+          "dark": "resources/count/dark/7.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.8",
+        "title": "8 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/8.svg",
+          "dark": "resources/count/dark/8.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.9",
+        "title": "9 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/9.svg",
+          "dark": "resources/count/dark/9.svg"
+        }
+      },
+      {
+        "command": "botPrs.show.10",
+        "title": "More Than 9 Open Bot Pull Requests",
+        "category": "Bot PRs",
+        "icon": {
+          "light": "resources/count/light/10.svg",
+          "dark": "resources/count/dark/10.svg"
+        }
+      }
+    ],
+    "views": {
+      "scm": [
+        {
+          "id": "botPrs.pullRequests",
+          "name": "Bot Pull Requests",
+          "contextualTitle": "Bot PRs",
+          "icon": "$(git-pull-request)"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "botPrs.pullRequests",
+        "contents": "Sign in to see the open bot pull requests of this workspace's repositories.\n[Sign In](command:botPrs.signIn)",
+        "when": "botPrs.needsSignIn"
+      },
+      {
+        "view": "botPrs.pullRequests",
+        "contents": "No GitHub repositories found in this workspace.",
+        "when": "botPrs.ready && !botPrs.needsSignIn && !botPrs.hasRepos"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "botPrs.showCurrentRepoOnly",
+          "when": "view == botPrs.pullRequests && !botPrs.currentRepoOnly",
+          "group": "navigation@1"
+        },
+        {
+          "command": "botPrs.showAllRepos",
+          "when": "view == botPrs.pullRequests && botPrs.currentRepoOnly",
+          "group": "navigation@1"
+        },
+        {
+          "command": "botPrs.openOnHost",
+          "when": "view == botPrs.pullRequests && botPrs.hasCurrentRepo && (botPrs.currentRepoOnly || botPrs.singleRepo)",
+          "group": "navigation@2"
+        },
+        {
+          "command": "botPrs.refresh",
+          "when": "view == botPrs.pullRequests",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "botPrs.openOnHost",
+          "when": "view == botPrs.pullRequests && viewItem == botPrs.repo",
+          "group": "inline"
+        },
+        {
+          "command": "botPrs.openOnHost",
+          "when": "view == botPrs.pullRequests && viewItem == botPrs.repo",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.openPullRequest",
+          "when": "view == botPrs.pullRequests && viewItem == botPrs.pr",
+          "group": "navigation@1"
+        },
+        {
+          "command": "botPrs.copyLink",
+          "when": "view == botPrs.pullRequests && viewItem == botPrs.pr",
+          "group": "navigation@2"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "botPrs.show.0",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.0",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.1",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.1",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.2",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.2",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.3",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.3",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.4",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.4",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.5",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.5",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.6",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.6",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.7",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.7",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.8",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.8",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.9",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.9",
+          "group": "navigation"
+        },
+        {
+          "command": "botPrs.show.10",
+          "when": "config.botPrs.titleIcon.enabled && scmProvider == git && scmProviderRootUri in botPrs.rootsByCount.10",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "botPrs.openPullRequest",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.copyLink",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.openOnHost",
+          "when": "botPrs.hasCurrentRepo"
+        },
+        {
+          "command": "botPrs.show.0",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.1",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.2",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.3",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.4",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.5",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.6",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.7",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.8",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.9",
+          "when": "false"
+        },
+        {
+          "command": "botPrs.show.10",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "icons": "node scripts/gen-icons.mjs",
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
+    "package": "vsce package",
+    "publish:vsce": "vsce publish",
+    "publish:ovsx": "ovsx publish"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "ovsx": "^1.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,34 @@
+name: Release
+
+# Publishes to the Visual Studio Marketplace and Open VSX when a version tag
+# such as v0.1.0 is pushed. The tag must match the version in package.json.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check that the tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm test
+      - run: npx vsce package --out bot-prs.vsix
+      - name: Publish to the Visual Studio Marketplace
+        run: npx vsce publish --packagePath bot-prs.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: Publish to Open VSX
+        run: npx ovsx publish bot-prs.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
