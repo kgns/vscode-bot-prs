@@ -31,6 +31,6 @@ jobs:
       - run: npm test
       - run: npx vsce package --out bot-prs.vsix
       - name: Publish to the Visual Studio Marketplace
-        run: npx vsce publish --packagePath bot-prs.vsix --oidc
+        run: npx vsce publish --packagePath bot-prs.vsix --oidc --skip-duplicate
       - name: Publish to Open VSX
-        run: npx ovsx publish bot-prs.vsix --trusted-publishing
+        run: npx ovsx publish bot-prs.vsix --trusted-publishing --skip-duplicate
