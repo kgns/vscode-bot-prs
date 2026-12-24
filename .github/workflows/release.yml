@@ -2,6 +2,9 @@ name: Release
 
 # Publishes to the Visual Studio Marketplace and Open VSX when a version tag
 # such as v0.1.0 is pushed. The tag must match the version in package.json.
+# Both registries trust this workflow (trusted publishing), so no tokens are
+# stored: each CLI exchanges the job's GitHub OIDC token for a short-lived
+# publishing token.
 on:
   push:
     tags: ['v*']
@@ -13,6 +16,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     environment: release
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -25,10 +31,6 @@ jobs:
       - run: npm test
       - run: npx vsce package --out bot-prs.vsix
       - name: Publish to the Visual Studio Marketplace
-        run: npx vsce publish --packagePath bot-prs.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx vsce publish --packagePath bot-prs.vsix --oidc
       - name: Publish to Open VSX
-        run: npx ovsx publish bot-prs.vsix
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx ovsx publish bot-prs.vsix --trusted-publishing

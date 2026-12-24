@@ -52,4 +52,4 @@ Hosts are adapters that implement `HostAdapter` in `src/hosts/host.ts`: which re
 
 ## Releasing
 
-Pushing a tag such as `v0.1.0` that matches `package.json` runs `.github/workflows/release.yml`, which publishes to the Visual Studio Marketplace and Open VSX. It needs two secrets in the `release` environment: `VSCE_PAT` (Azure DevOps token with Marketplace "Manage" scope) and `OVSX_PAT` (Open VSX access token).
+Pushing a tag such as `v0.1.0` that matches `package.json` runs `.github/workflows/release.yml`, which publishes to the Visual Studio Marketplace and Open VSX. Both registries are set up for trusted publishing from that workflow, so no tokens or secrets are needed: `vsce publish --oidc` and `ovsx publish --trusted-publishing` exchange the job's GitHub OIDC token for a short-lived publishing token.
